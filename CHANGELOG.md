@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Two locked packages in the frontend, past new advisories.** minimatch 11.0.4 to 11.0.9
+  (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75), which takes its own helper,
+  @isaacs/nonrecursive-glob-match, from 1.0.3 to 1.1.0, and cross-spawn 7.0.6 to 7.1.2
+  (GHSA-ghv9-86vm-4v8m). cross-spawn 7.1.2 was three days old, so its whole change from 7.0.6 was
+  read first: it alters how commands and arguments are quoted for `cmd.exe` on Windows, and what
+  runs on other systems is the same. Nothing else in the lockfile moves, and the audits pass
+  again.
 - **Dependency updates land by themselves.** Dependabot groups each week's updates into one pull
   request per kind (Actions, the backend, the frontend), and the new `dependency-updates` workflow
   lands them every weekday: it applies the oldest open one to `main` as an ordinary commit, refreshes
