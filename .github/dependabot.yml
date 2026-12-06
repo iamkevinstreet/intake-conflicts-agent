@@ -1,0 +1,55 @@
+########################################################################
+#                                                                      #
+#                        .github/dependabot.yml                        #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-10-29
+# Last modified on:  2026-12-06
+#
+# Opens weekly pull requests that update the pinned Actions, the uv
+# lockfile and the npm lockfile, each kind's updates grouped into one
+# pull request, which the dependency-updates workflow lands once CI
+# passes.
+#
+# Each runs on Saturday at 6:00 AM in Chicago, outside the restricted
+# hours (weekdays 7:00 AM to 5:00 PM), so the checks its pull requests
+# start run then too.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: saturday
+      time: "06:00"
+      timezone: America/Chicago
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: uv
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: saturday
+      time: "06:00"
+      timezone: America/Chicago
+    groups:
+      backend:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: saturday
+      time: "06:00"
+      timezone: America/Chicago
+    groups:
+      frontend:
+        patterns: ["*"]
+    ignore:
+      # typescript-eslint supports TypeScript below 6.1, and its strict rules are required;
+      # raise this when a typescript-eslint release supports a newer TypeScript.
+      - dependency-name: typescript
+        versions: [">=6.1"]

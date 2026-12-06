@@ -1,0 +1,156 @@
+########################################################################
+#                                                                      #
+#                       .github/workflows/ci.yml                       #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-10-14
+# Last modified on:  2026-12-06
+#
+# Runs on every push and pull request: the secrets scan, lint, types,
+# the code standard, the tests, the offline evaluation and the audits.
+# The dependency-updates workflow runs the same checks on the commit
+# it is about to land.
+#
+# Every job checks the permitted hours first, and does not start when it
+# could still be running on a weekday between 7:00 AM and 5:00 PM in
+# Chicago.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to check; blank checks the commit that started the run.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: iamkevinstreet/utils/hours@09047eb2fbe69745b66d4c87968a8f67a2a60fa9  # v0.8.5
+        with:
+          minutes: 20
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0  # the secrets scan and the header dates read all of history
+          persist-credentials: false
+
+      - name: Secrets scan (whole history)
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "/tmp/${archive}" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  /tmp/${archive}" | sha256sum --check --strict
+          tar -xzf "/tmp/${archive}" -C /tmp gitleaks
+          /tmp/gitleaks git . --no-banner --redact --exit-code 1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          version: "0.13.6"
+
+      - name: Install the locked backend with the dashboard (hashes checked)
+        run: uv sync --project backend --locked --all-extras
+
+      - name: Lint, format, strict types and the code standard
+        run: make check-backend
+
+      - name: Tests
+        run: make test-backend
+
+      - name: Offline evaluation (no key, no network; fails if the gate ever opens)
+        run: make eval
+        env:
+          DATA_RESULTS: ${{ runner.temp }}/results
+
+      - name: Known vulnerabilities in Python dependencies
+        run: make audit-backend
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: iamkevinstreet/utils/hours@09047eb2fbe69745b66d4c87968a8f67a2a60fa9  # v0.8.5
+        with:
+          minutes: 15
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install the locked frontend
+        run: npm --prefix frontend ci
+
+      - name: Lint, format and types
+        run: make check-frontend
+
+      - name: Tests
+        run: make test-frontend
+
+      - name: Production build
+        run: make build
+
+      - name: Known vulnerabilities in npm dependencies
+        run: make audit-frontend
+
+  # The declared licence of every dependency, direct and transitive, with every dependency
+  # group installed. It fails on a licence outside the allowed list that no person has reviewed.
+  licences:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: iamkevinstreet/utils/hours@09047eb2fbe69745b66d4c87968a8f67a2a60fa9  # v0.8.5
+        with:
+          minutes: 15
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          version: "0.13.6"
+
+      - name: Install every locked dependency, in every group
+        run: |
+          uv sync --project backend --locked --all-extras --all-groups
+
+      - name: Licences of the backend's dependencies and the frontend's
+        uses: iamkevinstreet/utils/licences@09047eb2fbe69745b66d4c87968a8f67a2a60fa9  # v0.8.5
+        with:
+          python: uv run --project backend --no-sync python
+          npm-lock: frontend/package-lock.json

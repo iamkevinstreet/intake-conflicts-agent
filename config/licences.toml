@@ -1,0 +1,18 @@
+########################################################################
+#                                                                      #
+#                         config/licences.toml                         #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-06
+# Last modified on:  2026-12-06
+#
+# Dependencies whose declared licence is outside the list the licences
+# check allows without a look. [reviewed] holds the ones a person has
+# decided to keep, each with the reason. [waiting] holds the ones found
+# and not yet decided: the check passes with a warning for each, and
+# fails on any package named in neither table.
+
+[reviewed]
+
+[waiting]

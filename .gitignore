@@ -1,0 +1,54 @@
+########################################################################
+#                                                                      #
+#                              .gitignore                              #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-10-14
+# Last modified on:  2026-11-03
+#
+# Keeps secrets, keys, caches, builds, logs, generated data and
+# databases out of git.
+
+# Secrets and keys: never committed (config/.env holds the secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_*
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Runtime logs: kds.logs writes <log_dir>/YYYY-MM-DD.jsonl
+logs/
+*.log
+
+# Generated data, caches and databases: the made-up firm database and its audit log
+data/generated/
+.cache/
+*.sqlite
+*.db
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,52 @@
+########################################################################
+#                                                                      #
+#                      .github/workflows/dco.yml                       #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-06
+# Last modified on:  2026-12-06
+#
+# Checks that every commit in a pull request from another person is
+# signed off under the Developer Certificate of Origin (the DCO file):
+# each message ends with a Signed-off-by line naming its author or
+# committer. The owner's own pull requests and those of automated
+# accounts are left out. A sign-off is the contributor's statement that
+# they may submit the work; this check sees only that the line is there.
+
+name: dco
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dco-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  signed-off:
+    # hours: exempt, it reads commit messages and builds nothing
+    if: >-
+      github.event.pull_request.user.login != github.repository_owner
+      && github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0  # the check reads every commit the pull request adds
+          persist-credentials: false
+
+      - name: Fetch the pull request's commits
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --quiet --no-tags origin "refs/pull/${NUMBER}/head"
+
+      - uses: iamkevinstreet/utils/dco@09047eb2fbe69745b66d4c87968a8f67a2a60fa9  # v0.8.5
+        with:
+          range: >-
+            ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
