@@ -10,6 +10,9 @@ names belongs to that history and is not in this repository.
 
 ## Unreleased
 
+- **semver 6.3.2 in the frontend's lock.** A new advisory names semver 6.0.0 to 6.3.1
+  (GHSA-rfgr-cjwv-66j6), which the build tools bring in, and turned the frontend's audit red. The
+  lock moves to 6.3.2, out since Nov 2, 2026, and nothing else in it changes.
 - **The toolkit, v0.6.1 to v0.8.5.** Every `kds-*` package moves to utils v0.8.5, and the three
   checks the workflows take from it (hours, licences, sign-offs) move with them, so the project
   pins one commit of the toolkit. Nothing in this project's code changes for it, and no other
