@@ -44,7 +44,7 @@ dev = [
   "pandas-stubs>=2.2",
   "pip-audit>=2.7",
   "pytest>=8.3",
-  "ruff==0.17.6",
+  "ruff==0.17.7",
   "kds-standards>=0.8.0,<0.9",
   "kds-diagrams>=0.8.0,<0.9",
 ]
