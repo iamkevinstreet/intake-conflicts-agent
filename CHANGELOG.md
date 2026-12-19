@@ -10,6 +10,9 @@ names belongs to that history and is not in this repository.
 
 ## Unreleased
 
+- **A way to write from here.** Under the link to the case study, the README gives the email address,
+  with a subject that says the email came from this repository, so a reader who found the project on
+  GitHub can write without going to the site first.
 - **semver 6.3.2 in the frontend's lock.** A new advisory names semver 6.0.0 to 6.3.1
   (GHSA-rfgr-cjwv-66j6), which the build tools bring in, and turned the frontend's audit red. The
   lock moves to 6.3.2, out since Nov 2, 2026, and nothing else in it changes.
