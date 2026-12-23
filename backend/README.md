@@ -8,7 +8,7 @@ The intake service, its evaluation and the evaluation dashboard, in Python 3.12,
 make install          # the locked dependencies with the dashboard, hashes checked
 make api              # the service on http://127.0.0.1:8000
 make check-backend    # ruff, mypy (strict), kds-standards
-make test-backend     # 177 tests, offline
+make test-backend     # 184 tests, offline
 make eval             # the 20 scenarios with the offline stand-in
 make dashboard        # the evaluation dashboard on http://127.0.0.1:8050
 make publish          # the figures, the Tableau CSV files and the index, from the saved runs
@@ -42,6 +42,7 @@ make publish          # the figures, the Tableau CSV files and the index, from t
 | `evals/scenarios.py`, `evals/score.py`, `evals/run.py` | The scenarios, the scorers and the runner |
 | `evals/shares.py` | How a number and a share are written, by the same rules as the case study |
 | `evals/export.py`, `evals/index.py` | The Tableau CSV files and the index the case study reads |
+| `evals/served.py` | The check that stops a live run the provider never served |
 | `dashboard/` | The Dash dashboard over the saved runs, and the Plotly figures the case study draws: `data.py` (run files to tables), `views.py`, `theme.py`, `verdict_chart.py`, `steps_chart.py`, `run_charts.py`, `tiles.py`, `layout.py`, `page.py`, `app.py`, `export.py` |
 
 Core logic never imports the web framework, so every rule is tested without HTTP. The dashboard is
@@ -56,6 +57,7 @@ an optional extra (`dash`, `plotly`, `pandas`); `make install` includes it.
 | `python -m intake_agent.dashboard` | Serves the dashboard; `--export-figures` writes the case study's figures instead |
 | `python -m intake_agent.evals.export` | Writes the three Tableau CSV files |
 | `python -m intake_agent.evals.index` | Writes the index of committed live results |
+| `python -m intake_agent.evals.served <names>` | Fails when, in the newest results of a run named, the provider failed scenarios and no model call succeeded; the live workflow runs it before it publishes |
 
 Run them as `uv run --project backend --no-sync python -m ...`, or through the Makefile.
 

@@ -48,6 +48,14 @@ of scenario ended, the work each scenario took, and seconds and cost per scenari
 writes from the same runs the figures the case study draws, the CSV files for Tableau and the index
 the site syncs from; the live workflow runs it after every live evaluation.
 
+A key the provider refuses stops the live workflow, and nothing is published. Before the run, the
+workflow asks Anthropic whether it accepts the key, with one request for the list of models, which
+costs nothing; on a 401 or 403 the job fails and names the secret to renew, `ANTHROPIC_API_KEY`.
+After the run, `python -m intake_agent.evals.served` reads the new results file and fails the job
+when the provider failed scenarios and no model call in the run succeeded, as when a key is revoked
+after the check or the provider is down. A run with wrong verdicts is a result and is still
+published; so is a run the provider failed only in part.
+
 ## Let Claude play the agent (MCP)
 
 The agent's tools are also an MCP server, so Claude Desktop, Claude Code or any MCP client can do
@@ -145,7 +153,7 @@ The rules for a match, in [`core/conflicts.py`](backend/src/intake_agent/core/co
   reviewing the first one's verdict (deferred: the service already enforces the stricter verdict).
 - **Chosen solution:** the model reads and decides what to search; the service validates every tool
   call, computes the findings, shows the stricter verdict, and holds the gate in the API and in SQL.
-- **Test plan:** 177 backend and 8 web app tests; a test proving every scenario's expected findings
+- **Test plan:** 184 backend and 8 web app tests; a test proving every scenario's expected findings
   hold against the generated database before any model is asked; the 20-scenario evaluation, offline
   in CI and live by hand. Targets set before the first live run: at least 12 of the 13 planted
   records found, no clean scenario shown as a conflict, at least 2 of the 3 ambiguous scenarios marked
@@ -272,7 +280,7 @@ security control and is left out; and nothing on GitHub stops a push.
 
 ```sh
 make check   # ruff, mypy (strict), kds-standards, ESLint, Stylelint, Prettier, tsc
-make test    # 177 backend and 8 web app tests
+make test    # 184 backend and 8 web app tests
 make eval    # the offline evaluation, whatever config/.env says; it fails if a matter ever opens
 ```
 
@@ -300,7 +308,7 @@ control.
 intake-conflicts-agent/
 ├── backend/               the service, the evaluation and the dashboard (Python 3.12, uv)
 │   ├── src/intake_agent/  config.py, core/ (rules, tools, agent), api/ (FastAPI), mcp_server/, evals/, dashboard/
-│   └── tests/             177 tests, offline
+│   └── tests/             184 tests, offline
 ├── frontend/              the web app (React, TypeScript, Vite)
 │   ├── src/               pages/, components/, lib/, styles/, the API client, config.ts
 │   └── tests/             8 tests

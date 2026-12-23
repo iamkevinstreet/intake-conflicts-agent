@@ -24,6 +24,18 @@ names belongs to that history and is not in this repository.
 - **The READMEs, checked against the code.** `backend/README.md` said 169 backend tests where there
   are 177. The README's results table gave the offline baseline's 95th-percentile time as 0.12 s,
   where the run file it cites, `offline-latest.md`, says 0.039 s.
+- **A refused key stops the live run.** The stored key ends each month, and a live run whose key
+  the provider refuses still ends as a success: every scenario's run ends failed, and the results
+  are committed to `eval-results` all the same, as happened in grounded-qa on Dec 22, 2026. The
+  workflow now asks Anthropic whether it accepts the key before the run, with one request for the
+  list of models, which costs nothing, and on a 401 or 403 fails with the name of the secret to
+  renew. After the run, the new `python -m intake_agent.evals.served` reads the new results file
+  and fails the job when the provider failed scenarios and no model call in the run succeeded, so
+  a key revoked after the check, or an outage, publishes nothing either: no figures, no artifact,
+  no commit. A run with wrong verdicts still publishes, and so does a run the provider failed only
+  in part. 7 new tests, which run two scenarios through the service against a provider that
+  raises the library's own errors, and one of which holds the list of the providers' error types
+  to the installed libraries; 184 backend tests.
 - **A way to write from here.** Under the link to the case study, the README gives the email address,
   with a subject that says the email came from this repository, so a reader who found the project on
   GitHub can write without going to the site first.
