@@ -8,7 +8,7 @@ The intake service, its evaluation and the evaluation dashboard, in Python 3.12,
 make install          # the locked dependencies with the dashboard, hashes checked
 make api              # the service on http://127.0.0.1:8000
 make check-backend    # ruff, mypy (strict), kds-standards
-make test-backend     # 184 tests, offline
+make test-backend     # 185 tests, offline
 make eval             # the 20 scenarios with the offline stand-in
 make dashboard        # the evaluation dashboard on http://127.0.0.1:8050
 make publish          # the figures, the Tableau CSV files and the index, from the saved runs

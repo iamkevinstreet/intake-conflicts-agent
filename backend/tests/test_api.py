@@ -6,7 +6,7 @@
 """
 Author:            Kevin Street
 Created on:        2026-10-29
-Last modified on:  2026-11-03
+Last modified on:  2026-12-24
 
 Tests the HTTP service: roles, the gate's routes, what each caller may
 see, the limits, the hosts and the headers.
@@ -328,17 +328,25 @@ def test_requests_for_another_host_are_refused(client: TestClient) -> None:
 
 
 # log.debug("Defines the test for a body that hides its length")
-def test_a_body_without_a_declared_length_is_refused(client: TestClient) -> None:
+@pytest.mark.parametrize("declared", [{}, {"Content-Length": "10"}])
+def test_a_body_sent_in_chunks_is_refused(client: TestClient, declared: dict[str, str]) -> None:
     """A chunked body cannot be measured unread, so it gets 411.
 
     Args:
         client: A test client for the app, started up.
+        declared: The length the request declares beside its chunks:
+            none, or a small one the server would ignore.
     """
-    # log.debug("Sends the email as a stream, which has no Content-Length")
+    # log.debug("Sends the email in chunks")
     response = client.post(
         "/api/v1/intake",
         content=iter([b'{"email": "', b"x" * 50, b'"}']),
-        headers={**AVERY, "Content-Type": "application/json"},
+        headers={
+            **AVERY,
+            "Content-Type": "application/json",
+            "Transfer-Encoding": "chunked",
+            **declared,
+        },
     )
     # log.debug("Checks the refusal")
     assert response.status_code == 411

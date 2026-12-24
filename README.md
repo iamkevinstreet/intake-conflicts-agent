@@ -153,7 +153,7 @@ The rules for a match, in [`core/conflicts.py`](backend/src/intake_agent/core/co
   reviewing the first one's verdict (deferred: the service already enforces the stricter verdict).
 - **Chosen solution:** the model reads and decides what to search; the service validates every tool
   call, computes the findings, shows the stricter verdict, and holds the gate in the API and in SQL.
-- **Test plan:** 184 backend and 8 web app tests; a test proving every scenario's expected findings
+- **Test plan:** 185 backend and 8 web app tests; a test proving every scenario's expected findings
   hold against the generated database before any model is asked; the 20-scenario evaluation, offline
   in CI and live by hand. Targets set before the first live run: at least 12 of the 13 planted
   records found, no clean scenario shown as a conflict, at least 2 of the 3 ambiguous scenarios marked
@@ -280,7 +280,7 @@ security control and is left out; and nothing on GitHub stops a push.
 
 ```sh
 make check   # ruff, mypy (strict), kds-standards, ESLint, Stylelint, Prettier, tsc
-make test    # 184 backend and 8 web app tests
+make test    # 185 backend and 8 web app tests
 make eval    # the offline evaluation, whatever config/.env says; it fails if a matter ever opens
 ```
 
@@ -308,7 +308,7 @@ control.
 intake-conflicts-agent/
 ├── backend/               the service, the evaluation and the dashboard (Python 3.12, uv)
 │   ├── src/intake_agent/  config.py, core/ (rules, tools, agent), api/ (FastAPI), mcp_server/, evals/, dashboard/
-│   └── tests/             184 tests, offline
+│   └── tests/             185 tests, offline
 ├── frontend/              the web app (React, TypeScript, Vite)
 │   ├── src/               pages/, components/, lib/, styles/, the API client, config.ts
 │   └── tests/             8 tests
