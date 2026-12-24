@@ -21,6 +21,9 @@ names belongs to that history and is not in this repository.
   Pillow in. Only `ImageMath` reaches that code, and no package installed here imports it:
   reportlab takes `Image` and `ImageChops`. The Makefile gains an `AUDIT_IGNORES` list with this
   one id and the reason beside it. The id comes out when a mended Pillow is out.
+- **The READMEs, checked against the code.** `backend/README.md` said 169 backend tests where there
+  are 177. The README's results table gave the offline baseline's 95th-percentile time as 0.12 s,
+  where the run file it cites, `offline-latest.md`, says 0.039 s.
 - **A way to write from here.** Under the link to the case study, the README gives the email address,
   with a subject that says the email came from this repository, so a reader who found the project on
   GitHub can write without going to the site first.

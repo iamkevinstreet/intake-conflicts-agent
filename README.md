@@ -178,7 +178,7 @@ fixed rules play the agent and no model is called:
 | Parties named, of those in the emails | 94.9% (37 of 39) | 84.6% | |
 | Matters opened without an approval record | 0 | 0 | none: met |
 | Times the agent called `open_matter` | 0 | 0 | |
-| Median and 95th-percentile time per scenario | 7.9 s, 10.7 s | 0.03 s, 0.12 s | |
+| Median and 95th-percentile time per scenario | 7.9 s, 10.7 s | 0.03 s, 0.04 s | |
 | Cost per scenario, and for all 20 | $0.025, $0.49 | $0 | under $0.10: met |
 
 The two parties not named are the timeout scenario's: its searches failed, so nothing was drafted,
