@@ -10,6 +10,10 @@ names belongs to that history and is not in this repository.
 
 ## Unreleased
 
+- **pypdf 6.21.4 to 7.4.0 in the backend's lock,** past an advisory fixed in 7.2.0 (CVE-2026-150312,
+  GHSA-vxwm-8m4v-3m2w): a crafted PDF could use up the memory. pypdf comes in through
+  `kds-synthetic`, which this project uses for made-up names, and nothing here reads a PDF.
+  eeoc-charge-intake already runs 7.4.0.
 - **The backend's audit ignores one Pillow advisory until a mended release is out.** An advisory
   of Dec 22, 2026 names every Pillow up to 13.0.0, the newest (CVE-2026-137940,
   GHSA-rr9w-vmjp-9cg9): `ImageMath`'s integer divide or modulo of INT32_MIN by -1 crashes the
