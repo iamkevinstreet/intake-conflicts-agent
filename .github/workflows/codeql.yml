@@ -5,10 +5,10 @@
 ########################################################################
 # Author:            Kevin Street
 # Created on:        2026-10-29
-# Last modified on:  2026-12-06
+# Last modified on:  2026-12-24
 #
-# Scans the Python and the TypeScript with CodeQL on every push, on
-# every pull request and once a week.
+# Scans the Python, the TypeScript and the workflows with CodeQL on
+# every push, on every pull request and once a week.
 #
 # The scan is a security control, so it is not held to the permitted
 # hours.
@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [python, javascript-typescript]
+        language: [python, javascript-typescript, actions]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

@@ -10,6 +10,8 @@ names belongs to that history and is not in this repository.
 
 ## Unreleased
 
+- **CodeQL reads the workflows too.** It read the Python and the TypeScript, while ai-operations and
+  the two data platforms already had their workflows scanned.
 - **A small Content-Length no longer hides a large body.** A body with no declared length was refused,
   but a request that declared 10 bytes and then sent 3 MB in chunks passed the size check: the
   server reads the chunks and ignores the length. A body sent in chunks now gets 411 whatever it
