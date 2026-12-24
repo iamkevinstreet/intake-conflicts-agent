@@ -10,6 +10,13 @@ names belongs to that history and is not in this repository.
 
 ## Unreleased
 
+- **The backend's audit ignores one Pillow advisory until a mended release is out.** An advisory
+  of Dec 22, 2026 names every Pillow up to 13.0.0, the newest (CVE-2026-137940,
+  GHSA-rr9w-vmjp-9cg9): `ImageMath`'s integer divide or modulo of INT32_MIN by -1 crashes the
+  process. No release mends it, and it turned the backend's audit red, since reportlab brings
+  Pillow in. Only `ImageMath` reaches that code, and no package installed here imports it:
+  reportlab takes `Image` and `ImageChops`. The Makefile gains an `AUDIT_IGNORES` list with this
+  one id and the reason beside it. The id comes out when a mended Pillow is out.
 - **A way to write from here.** Under the link to the case study, the README gives the email address,
   with a subject that says the email came from this repository, so a reader who found the project on
   GitHub can write without going to the site first.
