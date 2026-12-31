@@ -45,12 +45,13 @@ dev = [
   "kds-standards>=0.8.0,<0.9",
 ]
 airflow = ["apache-airflow==3.4.1"]
-databricks = ["dbt-databricks==1.13.2", "dlt[databricks]==1.32.0"]
+# dlt has its version in the pin above alone, so that one update raises it for all three databases.
+databricks = ["dbt-databricks==1.13.2", "dlt[databricks]"]
 # dbt's adapter and dlt's destination both run on Snowflake's connector, so it is pinned here too:
 # a new version of it arrives as a change of its own, as 5.0 did, its rewrite on a Rust core.
 snowflake = [
   "dbt-snowflake==1.12.6",
-  "dlt[snowflake]==1.32.0",
+  "dlt[snowflake]",
   "snowflake-connector-python==5.4.0",
 ]
 

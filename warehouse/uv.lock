@@ -1752,7 +1752,7 @@ requires-dist = [
 airflow = [{ name = "apache-airflow", specifier = "==3.4.1" }]
 databricks = [
     { name = "dbt-databricks", specifier = "==1.13.2" },
-    { name = "dlt", extras = ["databricks"], specifier = "==1.32.0" },
+    { name = "dlt", extras = ["databricks"] },
 ]
 dev = [
     { name = "kds-standards", git = "https://github.com/iamkevinstreet/utils?subdirectory=standards&rev=09047eb2fbe69745b66d4c87968a8f67a2a60fa9" },
@@ -1764,7 +1764,7 @@ dev = [
 ]
 snowflake = [
     { name = "dbt-snowflake", specifier = "==1.12.6" },
-    { name = "dlt", extras = ["snowflake"], specifier = "==1.32.0" },
+    { name = "dlt", extras = ["snowflake"] },
     { name = "snowflake-connector-python", specifier = "==5.4.0" },
 ]
 
