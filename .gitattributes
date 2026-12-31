@@ -5,7 +5,7 @@
 ########################################################################
 # Author:            Kevin Street
 # Created on:        2026-10-29
-# Last modified on:  2026-11-03
+# Last modified on:  2026-12-31
 #
 # Sets LF line endings everywhere, and marks the generated files GitHub
 # and the checker should skip.
@@ -18,6 +18,9 @@
 # Generated: regenerate rather than edit.
 docs/*.svg linguist-generated
 backend/uv.lock linguist-generated
+warehouse/uv.lock linguist-generated
+warehouse/.copier-answers.yml linguist-generated
 frontend/package-lock.json linguist-generated
 data/evals/results/* linguist-generated
 data/export/* linguist-generated
+data/firm/* linguist-generated

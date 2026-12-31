@@ -1,0 +1,181 @@
+id,number,client_id,kind,status
+1,M-1001,11,non-solicitation dispute,open
+2,M-1002,12,trade secret dispute,closed
+3,M-1003,13,non-compete enforcement,open
+4,M-1004,7,executive separation agreement,open
+5,M-1005,1,wage and hour class action,open
+6,M-1006,9,discrimination charge,closed
+7,M-1007,3,executive compensation dispute,open
+8,M-1008,14,OSHA citation,open
+9,M-2001,57,contractor classification review,open
+10,M-2002,263,leave and accommodation dispute,open
+11,M-2003,19,non-compete enforcement,closed
+12,M-2004,56,union organizing campaign,closed
+13,M-2005,182,harassment investigation,open
+14,M-2006,127,trade secret dispute,open
+15,M-2007,182,trade secret dispute,open
+16,M-2008,180,union organizing campaign,open
+17,M-2009,157,OSHA citation,open
+18,M-2010,171,OSHA citation,closed
+19,M-2011,219,union organizing campaign,open
+20,M-2012,142,non-compete enforcement,open
+21,M-2013,202,wage and hour claim,open
+22,M-2014,217,workforce reduction,open
+23,M-2015,114,union organizing campaign,open
+24,M-2016,214,executive separation agreement,closed
+25,M-2017,105,wrongful termination claim,closed
+26,M-2018,247,harassment investigation,open
+27,M-2019,128,executive separation agreement,closed
+28,M-2020,96,workforce reduction,closed
+29,M-2021,26,leave and accommodation dispute,open
+30,M-2022,231,non-compete enforcement,open
+31,M-2023,171,executive separation agreement,closed
+32,M-2024,56,harassment investigation,open
+33,M-2025,175,non-compete enforcement,closed
+34,M-2026,88,non-compete enforcement,open
+35,M-2027,231,discrimination charge,open
+36,M-2028,265,executive separation agreement,closed
+37,M-2029,250,contractor classification review,open
+38,M-2030,185,leave and accommodation dispute,closed
+39,M-2031,264,executive separation agreement,open
+40,M-2032,52,union organizing campaign,open
+41,M-2033,38,contractor classification review,open
+42,M-2034,193,wage and hour claim,open
+43,M-2035,60,OSHA citation,open
+44,M-2036,27,executive separation agreement,open
+45,M-2037,20,non-compete enforcement,open
+46,M-2038,230,wrongful termination claim,closed
+47,M-2039,98,leave and accommodation dispute,open
+48,M-2040,100,trade secret dispute,closed
+49,M-2041,232,executive separation agreement,closed
+50,M-2042,45,OSHA citation,closed
+51,M-2043,73,harassment investigation,open
+52,M-2044,106,wage and hour claim,open
+53,M-2045,23,workforce reduction,open
+54,M-2046,33,trade secret dispute,closed
+55,M-2047,109,trade secret dispute,closed
+56,M-2048,135,workforce reduction,open
+57,M-2049,275,discrimination charge,open
+58,M-2050,158,contractor classification review,closed
+59,M-2051,174,leave and accommodation dispute,open
+60,M-2052,296,OSHA citation,open
+61,M-2053,263,contractor classification review,open
+62,M-2054,190,leave and accommodation dispute,open
+63,M-2055,62,OSHA citation,open
+64,M-2056,219,wage and hour claim,closed
+65,M-2057,83,contractor classification review,open
+66,M-2058,279,harassment investigation,open
+67,M-2059,44,leave and accommodation dispute,open
+68,M-2060,20,OSHA citation,open
+69,M-2061,245,discrimination charge,open
+70,M-2062,95,contractor classification review,closed
+71,M-2063,179,wrongful termination claim,closed
+72,M-2064,279,wrongful termination claim,open
+73,M-2065,151,executive separation agreement,open
+74,M-2066,92,workforce reduction,open
+75,M-2067,15,discrimination charge,open
+76,M-2068,91,wrongful termination claim,closed
+77,M-2069,153,workforce reduction,open
+78,M-2070,64,OSHA citation,open
+79,M-2071,57,union organizing campaign,open
+80,M-2072,274,harassment investigation,closed
+81,M-2073,111,contractor classification review,closed
+82,M-2074,61,OSHA citation,closed
+83,M-2075,293,contractor classification review,open
+84,M-2076,95,harassment investigation,closed
+85,M-2077,222,non-compete enforcement,open
+86,M-2078,254,leave and accommodation dispute,open
+87,M-2079,199,non-compete enforcement,open
+88,M-2080,69,leave and accommodation dispute,open
+89,M-2081,251,union organizing campaign,open
+90,M-2082,77,leave and accommodation dispute,open
+91,M-2083,208,union organizing campaign,open
+92,M-2084,136,harassment investigation,open
+93,M-2085,249,wage and hour claim,open
+94,M-2086,120,workforce reduction,closed
+95,M-2087,207,executive separation agreement,open
+96,M-2088,187,contractor classification review,open
+97,M-2089,59,harassment investigation,closed
+98,M-2090,207,union organizing campaign,closed
+99,M-2091,173,harassment investigation,open
+100,M-2092,184,OSHA citation,open
+101,M-2093,62,non-compete enforcement,closed
+102,M-2094,63,wrongful termination claim,open
+103,M-2095,106,wrongful termination claim,closed
+104,M-2096,33,OSHA citation,open
+105,M-2097,61,non-compete enforcement,closed
+106,M-2098,95,non-compete enforcement,open
+107,M-2099,52,trade secret dispute,open
+108,M-2100,233,executive separation agreement,closed
+109,M-2101,120,wrongful termination claim,open
+110,M-2102,212,OSHA citation,closed
+111,M-2103,226,workforce reduction,closed
+112,M-2104,220,workforce reduction,open
+113,M-2105,140,leave and accommodation dispute,open
+114,M-2106,286,wage and hour claim,closed
+115,M-2107,111,trade secret dispute,closed
+116,M-2108,240,non-compete enforcement,open
+117,M-2109,119,executive separation agreement,closed
+118,M-2110,165,non-compete enforcement,open
+119,M-2111,96,harassment investigation,open
+120,M-2112,167,executive separation agreement,closed
+121,M-2113,271,executive separation agreement,closed
+122,M-2114,116,executive separation agreement,open
+123,M-2115,115,workforce reduction,open
+124,M-2116,116,non-compete enforcement,closed
+125,M-2117,259,workforce reduction,open
+126,M-2118,185,trade secret dispute,closed
+127,M-2119,199,harassment investigation,open
+128,M-2120,78,OSHA citation,open
+129,M-2121,84,discrimination charge,open
+130,M-2122,293,executive separation agreement,open
+131,M-2123,150,wrongful termination claim,open
+132,M-2124,186,workforce reduction,closed
+133,M-2125,16,harassment investigation,open
+134,M-2126,201,discrimination charge,open
+135,M-2127,200,wrongful termination claim,closed
+136,M-2128,295,non-compete enforcement,open
+137,M-2129,221,wrongful termination claim,open
+138,M-2130,85,harassment investigation,open
+139,M-2131,210,workforce reduction,open
+140,M-2132,23,wrongful termination claim,closed
+141,M-2133,254,wage and hour claim,closed
+142,M-2134,212,non-compete enforcement,open
+143,M-2135,103,trade secret dispute,open
+144,M-2136,149,discrimination charge,open
+145,M-2137,185,wage and hour claim,open
+146,M-2138,34,union organizing campaign,open
+147,M-2139,89,contractor classification review,open
+148,M-2140,67,OSHA citation,closed
+149,M-2141,223,harassment investigation,open
+150,M-2142,252,union organizing campaign,open
+151,M-2143,237,non-compete enforcement,open
+152,M-2144,284,trade secret dispute,open
+153,M-2145,236,contractor classification review,open
+154,M-2146,179,wage and hour claim,closed
+155,M-2147,236,union organizing campaign,open
+156,M-2148,179,harassment investigation,open
+157,M-2149,50,discrimination charge,closed
+158,M-2150,243,discrimination charge,open
+159,M-2151,218,wage and hour claim,open
+160,M-2152,68,executive separation agreement,open
+161,M-2153,294,harassment investigation,open
+162,M-2154,135,non-compete enforcement,open
+163,M-2155,203,executive separation agreement,open
+164,M-2156,99,discrimination charge,open
+165,M-2157,230,workforce reduction,closed
+166,M-2158,51,non-compete enforcement,open
+167,M-2159,81,non-compete enforcement,open
+168,M-2160,247,wage and hour claim,closed
+169,M-2161,168,wage and hour claim,closed
+170,M-2162,47,OSHA citation,open
+171,M-2163,286,contractor classification review,closed
+172,M-2164,133,wage and hour claim,closed
+173,M-2165,247,trade secret dispute,closed
+174,M-2166,270,wrongful termination claim,open
+175,M-2167,256,discrimination charge,closed
+176,M-2168,45,discrimination charge,closed
+177,M-2169,196,OSHA citation,closed
+178,M-2170,118,executive separation agreement,open
+179,M-2171,113,wage and hour claim,open
+180,M-2172,171,union organizing campaign,open

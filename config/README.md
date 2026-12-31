@@ -62,6 +62,7 @@ more than one file uses them.
 | `[data] scenarios` | `data/evals/scenarios.jsonl` | The twenty evaluation scenarios |
 | `[data] results` | `data/evals/results` | Where evaluation results are written, and the figures and index beside them |
 | `[data] export` | `data/export` | Where the CSV files for Tableau go |
+| `[data] records` | `data/firm` | Where the firm's records go as CSV files, which the warehouse loads |
 | `[data] figures` | `figures.json` | The case study's figures, written in the results folder |
 | `[files] encoding` | `utf-8` | The encoding every file is read and written in |
 | `[seed] random` | `11` | The seed; the same seed always builds the same database |

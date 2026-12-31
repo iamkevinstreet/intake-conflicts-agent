@@ -5,7 +5,7 @@
 ########################################################################
 # Author:            Kevin Street
 # Created on:        2026-10-29
-# Last modified on:  2026-11-07
+# Last modified on:  2026-12-31
 #
 # Holds every setting the service, the evaluation and the dashboard
 # read, and every value two files share, at its default. No secrets:
@@ -68,6 +68,7 @@ database = "data/generated/firm.sqlite"   # the made-up firm database, built whe
 scenarios = "data/evals/scenarios.jsonl"  # the twenty evaluation scenarios
 results = "data/evals/results"            # where evaluation results are written
 export = "data/export"                    # the CSV files for Tableau
+records = "data/firm"                     # the firm's records as CSV files, for the warehouse
 figures = "figures.json"                  # the case study's figures, in the results folder
 
 # How files are read and written.

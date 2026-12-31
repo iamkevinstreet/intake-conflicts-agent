@@ -6,7 +6,7 @@
 """
 Author:            Kevin Street
 Created on:        2026-10-29
-Last modified on:  2026-11-07
+Last modified on:  2026-12-31
 
 Reads every setting the service, the evaluation and the dashboard use,
 typed and validated, with the checks that need more than one setting.
@@ -191,6 +191,8 @@ class AppSettings(Settings):
     data_results: Path = Path("data/evals/results")
     # log.debug("Holds where the CSV files for Tableau go")
     data_export: Path = Path("data/export")
+    # log.debug("Holds where the firm's records go, for the warehouse to load")
+    data_records: Path = Path("data/firm")
     # log.debug("Holds the name of the figures file in the results folder")
     data_figures: str = "figures.json"
 
