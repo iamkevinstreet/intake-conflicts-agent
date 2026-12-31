@@ -1,0 +1,76 @@
+########################################################################
+#                                                                      #
+#                     .github/workflows/daily.yml                      #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# Runs the intake warehouse every day on DuckDB: each DAG end to end
+# through Airflow, both loads and the build with every test, then the
+# docs site, kept with the warehouse as an artifact. It reads what the
+# repository holds that day: the firm's records, the
+# scenarios and every saved run. No key is used and
+# nothing leaves the job but the artifact.
+#
+# The job checks the permitted hours first, and does not start when it
+# could still be running on a weekday between 7:00 AM and 5:00 PM in
+# Chicago.
+
+name: daily
+
+on:
+  schedule:
+    - cron: "49 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  duckdb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: warehouse
+    env:
+      RUNTIME__DLTHUB_TELEMETRY: "false"
+    steps:
+      - uses: iamkevinstreet/utils/hours@09047eb2fbe69745b66d4c87968a8f67a2a60fa9  # v0.8.5
+        with:
+          minutes: 30
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          version: "0.13.6"
+
+      - name: Install the locked warehouse with Airflow
+        run: uv sync --locked --group airflow
+
+      - name: Each DAG end to end through Airflow
+        run: make dags-test
+
+      - name: The docs site, with its lineage graph
+        run: make docs
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: warehouse-${{ github.run_id }}
+          path: |
+            warehouse/data/generated/warehouse.duckdb
+            warehouse/dbt/target/static_index.html
+          retention-days: 30

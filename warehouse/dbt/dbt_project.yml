@@ -1,0 +1,64 @@
+########################################################################
+#                                                                      #
+#                    warehouse/dbt/dbt_project.yml                     #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# The one dbt project: staging views over the raw tables dlt loads,
+# intermediate views that hold every finding and verdict against the
+# firm's records and rules again, and one published mart, the intakes,
+# each a table with an enforced contract. It builds in DuckDB, on a
+# laptop and in CI.
+
+name: intake_conflicts
+version: "0.1.0"
+config-version: 2
+profile: warehouse
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+clean-targets: ["target", "logs"]
+
+# No usage data leaves the machine, and no version check calls out.
+flags:
+  send_anonymous_usage_stats: false
+  version_check: false
+
+models:
+  intake_conflicts:
+    # One view per raw table: renamed, cast, names put in plain form, nothing joined.
+    staging:
+      +schema: staging
+      +materialized: view
+    # The intakes lined up with the firm's records and its rules, for the mart to share.
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    # The intakes: facts, dimensions, a bridge and reports, with contracts.
+    intakes:
+      +schema: intakes
+      +materialized: table
+      +group: intakes
+      +access: public
+      +contract:
+        enforced: true
+
+seeds:
+  intake_conflicts:
+    +schema: reference
+
+data_tests:
+  intake_conflicts:
+    +severity: error
+
+vars:
+  # From these scores a match is likely, or possible: the app's [match] likely and possible, which
+  # a test holds these to.
+  match_likely: 92
+  match_possible: 80

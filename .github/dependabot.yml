@@ -5,7 +5,7 @@
 ########################################################################
 # Author:            Kevin Street
 # Created on:        2026-10-29
-# Last modified on:  2026-12-06
+# Last modified on:  2026-12-31
 #
 # Opens weekly pull requests that update the pinned Actions, the uv
 # lockfile and the npm lockfile, each kind's updates grouped into one
@@ -37,6 +37,16 @@ updates:
       timezone: America/Chicago
     groups:
       backend:
+        patterns: ["*"]
+  - package-ecosystem: uv
+    directory: /warehouse
+    schedule:
+      interval: weekly
+      day: saturday
+      time: "06:00"
+      timezone: America/Chicago
+    groups:
+      warehouse:
         patterns: ["*"]
   - package-ecosystem: npm
     directory: /frontend

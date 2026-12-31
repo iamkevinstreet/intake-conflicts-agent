@@ -1,0 +1,13 @@
+side,record_status,band,severity
+adverse,current,exact,conflict
+adverse,current,likely,conflict
+adverse,current,possible,review
+adverse,former,exact,review
+adverse,former,likely,review
+adverse,former,possible,review
+client,open,exact,conflict
+client,open,likely,conflict
+client,open,possible,review
+client,closed,exact,review
+client,closed,likely,review
+client,closed,possible,review

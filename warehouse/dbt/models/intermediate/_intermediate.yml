@@ -1,0 +1,179 @@
+########################################################################
+#                                                                      #
+#         warehouse/dbt/models/intermediate/_intermediate.yml          #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# The intermediate views' grains, and the unit tests of the rules they
+# carry over from the app: a name's plain form, the severity of a match,
+# the strictest verdict, and a search that came before its draft.
+
+models:
+  - name: int_firm__records
+    description: One row per record a search can return.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [record_kind, record_id]}
+
+  - name: int_findings__judged
+    description: One row per finding, judged again by the firm's records and rules.
+    columns:
+      - {name: finding_key, data_tests: [unique, not_null]}
+
+  - name: int_intakes__verdicts
+    description: One row per intake with a draft, and the verdict its findings come to.
+    columns:
+      - {name: intake_key, data_tests: [unique, not_null]}
+      - {name: verdict, data_tests: [not_null]}
+
+  - name: int_draft_parties__searches
+    description: One row per party of a draft, with the searches made for it first.
+    columns:
+      - {name: party_key, data_tests: [unique, not_null]}
+
+  - name: int_intakes__planted
+    description: One row per intake, with the planted records it found.
+    columns:
+      - {name: intake_key, data_tests: [unique, not_null]}
+
+  - name: int_intakes__parties
+    description: One row per intake, with the parties its draft names.
+    columns:
+      - {name: intake_key, data_tests: [unique, not_null]}
+
+  - name: int_intakes__calls
+    description: One row per intake, its calls counted and summed.
+    columns:
+      - {name: intake_key, data_tests: [unique, not_null]}
+
+unit_tests:
+  - name: a_match_is_as_serious_as_the_rules_say
+    description: >
+      A likely match with a current client is a conflict; a possible one, or a
+      former client, is for a person; a record the firm does not hold is
+      neither found nor judged by its own word.
+    model: int_findings__judged
+    given:
+      - input: ref('stg_evaluations__findings')
+        rows:
+          - {finding_key: likely, plain_party: acme logistic, side: adverse, record_kind: client,
+             record_id: 1, record_name: ACME Logistics LLC, record_status: current, score: 96,
+             band: likely, severity: conflict}
+          - {finding_key: possible, plain_party: acme logs, side: adverse, record_kind: client,
+             record_id: 1, record_name: ACME Logistics LLC, record_status: current, score: 85,
+             band: possible, severity: review}
+          - {finding_key: former, plain_party: old mill, side: adverse, record_kind: client,
+             record_id: 2, record_name: Old Mill Co., record_status: former, score: 100,
+             band: exact, severity: review}
+          - {finding_key: unknown, plain_party: old mill, side: adverse, record_kind: client,
+             record_id: 3, record_name: Old Mill Co., record_status: current, score: 100,
+             band: exact, severity: conflict}
+      - input: ref('int_firm__records')
+        rows:
+          - {record_kind: client, record_id: 1, name: ACME Logistics LLC,
+             plain_name: acme logistics, record_status: current}
+          - {record_kind: client, record_id: 2, name: Old Mill Co., plain_name: old mill,
+             record_status: former}
+      - input: ref('verdict_rules')
+        rows:
+          - {side: adverse, record_status: current, band: exact, severity: conflict}
+          - {side: adverse, record_status: current, band: likely, severity: conflict}
+          - {side: adverse, record_status: current, band: possible, severity: review}
+          - {side: adverse, record_status: former, band: exact, severity: review}
+    expect:
+      rows:
+        - {finding_key: likely, band_by_score: likely, severity_by_rule: conflict,
+           in_the_records: true, same_plain_name: false}
+        - {finding_key: possible, band_by_score: possible, severity_by_rule: review,
+           in_the_records: true, same_plain_name: false}
+        - {finding_key: former, band_by_score: exact, severity_by_rule: review,
+           in_the_records: true, same_plain_name: true}
+        - {finding_key: unknown, band_by_score: exact, severity_by_rule: conflict,
+           in_the_records: false, same_plain_name: false}
+
+  - name: the_approver_sees_the_stricter_of_two_verdicts
+    description: The agent can make a verdict stricter, never milder.
+    model: int_intakes__verdicts
+    given:
+      - input: ref('stg_evaluations__intakes')
+        rows:
+          - {intake_key: milder, draft_id: D-1, agent_verdict: clear}
+          - {intake_key: stricter, draft_id: D-2, agent_verdict: review}
+          - {intake_key: nothing, draft_id: D-3, agent_verdict: clear}
+          - {intake_key: undrafted, draft_id: null, agent_verdict: null}
+      - input: ref('int_findings__judged')
+        rows:
+          - {intake_key: milder, severity_by_rule: review}
+          - {intake_key: milder, severity_by_rule: conflict}
+    expect:
+      rows:
+        - {intake_key: milder, checks_verdict: conflict, verdict: conflict}
+        - {intake_key: stricter, checks_verdict: clear, verdict: review}
+        - {intake_key: nothing, checks_verdict: clear, verdict: clear}
+
+  - name: only_a_search_of_the_right_list_before_the_draft_counts
+    description: A search that failed, came later or looked in the other list does not.
+    model: int_draft_parties__searches
+    given:
+      - input: ref('stg_evaluations__draft_parties')
+        rows:
+          - {party_key: checked, intake_key: i, side: adverse, plain_name: acme logistics}
+          - {party_key: unchecked, intake_key: i, side: client, plain_name: old mill}
+      - input: ref('stg_evaluations__tool_calls')
+        rows:
+          - {intake_key: i, number: 1, tool: search_clients, searched_side: adverse,
+             plain_searched_name: acme logistics, ok: true}
+          - {intake_key: i, number: 2, tool: search_clients, searched_side: adverse,
+             plain_searched_name: old mill, ok: true}
+          - {intake_key: i, number: 3, tool: search_adverse_parties, searched_side: client,
+             plain_searched_name: old mill, ok: false}
+          - {intake_key: i, number: 4, tool: draft_matter, searched_side: null,
+             plain_searched_name: null, ok: true}
+          - {intake_key: i, number: 5, tool: search_adverse_parties, searched_side: client,
+             plain_searched_name: old mill, ok: true}
+    expect:
+      rows:
+        - {party_key: checked, searches_before: 1, first_search: 1, draft_number: 4}
+        - {party_key: unchecked, searches_before: 0, first_search: null, draft_number: 4}
+
+  - name: a_name_reads_the_same_however_it_was_typed
+    description: Case, punctuation, a leading the and the legal form do not count.
+    model: stg_firm__clients
+    given:
+      - input: source('firm', 'clients')
+        rows:
+          - {client_id: 1, name: "ACME Logistics, L.L.C."}
+          - {client_id: 2, name: The Acme Logistics Co. Inc.}
+          - {client_id: 3, name: Okafor & Riley LLP}
+          - {client_id: 4, name: The Company}
+          - {client_id: 5, name: Apex-Industries}
+    expect:
+      rows:
+        - {client_id: 1, plain_name: acme logistics}
+        - {client_id: 2, plain_name: acme logistics}
+        - {client_id: 3, plain_name: okafor and riley}
+        - {client_id: 4, plain_name: company}
+        - {client_id: 5, plain_name: apex industries}
+
+  - name: a_person_is_named_whichever_way_round
+    description: Last name first in the email, first name first in the draft; one is missing.
+    model: int_intakes__parties
+    given:
+      - input: ref('stg_evaluations__intakes')
+        rows:
+          - {intake_key: i, scenario_id: s}
+      - input: ref('stg_evaluations__scenario_parties')
+        rows:
+          - {scenario_id: s, side: client, position: 1, plain_name: okafor riley}
+          - {scenario_id: s, side: adverse, position: 1, plain_name: acme logistics}
+          - {scenario_id: s, side: adverse, position: 2, plain_name: old mill}
+      - input: ref('stg_evaluations__draft_parties')
+        rows:
+          - {intake_key: i, plain_name: riley okafor}
+          - {intake_key: i, plain_name: acme logistics}
+    expect:
+      rows:
+        - {intake_key: i, parties: 3, named: 2}

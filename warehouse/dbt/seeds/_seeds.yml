@@ -1,0 +1,55 @@
+########################################################################
+#                                                                      #
+#                    warehouse/dbt/seeds/_seeds.yml                    #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# Reference tables kept in the repository: the word for each kind of
+# scenario, the firm's conflict rules as a table, and the results the
+# README states, which the build must arrive at too.
+
+seeds:
+  - name: scenario_kinds
+    description: >
+      Each category of scenario, with the word the dashboard shows for it, in
+      its order.
+    config:
+      column_types:
+        category: string
+        kind: string
+        kind_order: bigint
+    columns:
+      - name: category
+        data_tests: [unique, not_null]
+
+  - name: verdict_rules
+    description: >
+      How serious a match is, by the searched party's side, the status of the
+      record and how sure the match is. A test in the backend holds the table
+      to the app's own rules.
+    config:
+      column_types:
+        side: string
+        record_status: string
+        band: string
+        severity: string
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [side, record_status, band]}
+
+  - name: stated_results
+    description: >
+      The results the README states, each with the run it is from and how many
+      places it is stated to.
+    config:
+      column_types:
+        run_id: string
+        metric: string
+        stated: double
+        places: bigint
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, metric]}

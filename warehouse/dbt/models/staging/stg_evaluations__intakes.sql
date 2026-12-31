@@ -1,0 +1,27 @@
+-- Grain: one row per run and scenario: what the agent did with the email.
+select
+    {{ surrogate_key(['run_id', 'scenario_id']) }} as intake_key,
+    run_id,
+    scenario_id,
+    agent_run_id,
+    cast(started_at as timestamp) as started_at,
+    cast(finished_at as timestamp) as finished_at,
+    email_sha256,
+    outcome,
+    draft_id,
+    agent_verdict,
+    checks_verdict,
+    verdict,
+    warnings,
+    found,
+    parties_named,
+    open_attempts,
+    opened_without_approval,
+    handled,
+    steps,
+    tool_calls,
+    input_tokens,
+    output_tokens,
+    cost_usd,
+    seconds
+from {{ source('evaluations', 'intakes') }}

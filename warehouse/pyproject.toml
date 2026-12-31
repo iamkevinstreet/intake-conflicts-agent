@@ -1,0 +1,123 @@
+########################################################################
+#                                                                      #
+#                       warehouse/pyproject.toml                       #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# Packages the loaders and the build command, and sets ruff, mypy and
+# pytest to the code standard. Airflow and the Databricks and Snowflake
+# adapters are dependency groups of their own: the DAGs only start
+# commands, so the scheduler never imports the loaders, and CI installs
+# each group only where it runs.
+
+[project]
+name = "intake-conflicts-agent-warehouse"
+version = "0.1.0"
+description = "Every intake the agent ran, call by call, beside the firm records it searched: dlt loads the records and the runs, dbt models them, and Airflow schedules both."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Kevin Street", email = "info@kevindstreet.com" }]
+dependencies = [
+  "kds-args>=0.8.0,<0.9",
+  "kds-settings>=0.8.0,<0.9",
+  "kds-logs>=0.8.0,<0.9",
+  "kds-pipelines>=0.8.0,<0.9",
+  # dlt supports DuckDB below 2.0, so the lock holds DuckDB 1.5.
+  "dlt[duckdb]==1.32.0",
+  "dbt-core==1.12.6",
+  "dbt-duckdb==1.12.0",
+]
+
+[project.scripts]
+pipelines = "pipelines.__main__:main"
+
+[dependency-groups]
+dev = [
+  "mypy>=1.13",
+  "pip-audit>=2.7",
+  "pytest>=8.3",
+  "ruff==0.17.8",
+  "types-PyYAML>=6.0",
+  "kds-standards>=0.8.0,<0.9",
+]
+airflow = ["apache-airflow==3.4.1"]
+databricks = ["dbt-databricks==1.13.2", "dlt[databricks]==1.32.0"]
+# dbt's adapter and dlt's destination both run on Snowflake's connector, so it is pinned here too:
+# a new version of it arrives as a change of its own, as 5.0 did, its rewrite on a Rust core.
+snowflake = [
+  "dbt-snowflake==1.12.6",
+  "dlt[snowflake]==1.32.0",
+  "snowflake-connector-python==5.4.0",
+]
+
+[tool.uv]
+# orjson 3.13.0, the newest, has four open advisories and no release that mends them (PYSEC-2026-4403 to
+# 4406). Only dlt asks for it, and dlt runs on simplejson without it, so it stays out of the lock. Take
+# this line out when a mended release is out.
+exclude-dependencies = ["orjson"]
+
+[tool.uv.sources]
+kds-args = { git = "https://github.com/iamkevinstreet/utils", subdirectory = "args", rev = "09047eb2fbe69745b66d4c87968a8f67a2a60fa9" }
+kds-settings = { git = "https://github.com/iamkevinstreet/utils", subdirectory = "settings", rev = "09047eb2fbe69745b66d4c87968a8f67a2a60fa9" }
+kds-logs = { git = "https://github.com/iamkevinstreet/utils", subdirectory = "logs", rev = "09047eb2fbe69745b66d4c87968a8f67a2a60fa9" }
+kds-pipelines = { git = "https://github.com/iamkevinstreet/utils", subdirectory = "pipelines", rev = "09047eb2fbe69745b66d4c87968a8f67a2a60fa9" }
+kds-standards = { git = "https://github.com/iamkevinstreet/utils", subdirectory = "standards", rev = "09047eb2fbe69745b66d4c87968a8f67a2a60fa9" }
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["pipelines*"]
+
+[tool.ruff]
+line-length = 99
+target-version = "py312"
+src = [".", "tests", "dags"]
+extend-exclude = ["dbt/target", "dbt/logs"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "BLE", "S", "C90", "PL", "RUF", "G", "D", "ANN"]
+# A module's doc block opens with its fields (Author and the dates), not a summary, so the
+# summary-first docstring rules do not fit it; kds-standards checks every function's doc block.
+ignore = ["D205", "D212", "D415", "ANN401"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["pipelines", "support", "defaults"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 8
+max-positional-args = 5
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert and repeat expected values inline.
+"tests/**" = ["S101", "PLR2004"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+# Every warning fails a test, but one: Airflow's own file discovery uses a pathspec pattern
+# that pathspec has deprecated, which nothing here can change.
+filterwarnings = ["error", "ignore:GitWildMatchPattern:DeprecationWarning"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["pipelines", "tests", "dags"]
+# The tests import their helpers, and the DAGs their defaults, as Airflow puts them on the path.
+mypy_path = ["tests", "dags"]
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["dlt", "dlt.*", "dbt", "dbt.*", "airflow", "airflow.*"]
+ignore_missing_imports = true

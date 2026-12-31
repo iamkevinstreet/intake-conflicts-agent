@@ -1,0 +1,46 @@
+########################################################################
+#                                                                      #
+#        warehouse/dbt/models/staging/_evaluations__sources.yml        #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# The raw tables `python -m pipelines load evaluations` fills from the
+# scenarios and every saved run; the rows' own contract is
+# pipelines/rows.py. Freshness says when the load last ran.
+
+sources:
+  - name: evaluations
+    description: >
+      The scenarios with what each should come to, and every saved run of
+      them, call by call. No email's text is loaded, only its hash and its
+      length.
+    schema: raw_evaluations
+    config:
+      loaded_at_field: loaded_at
+      freshness:
+        warn_after: {count: 36, period: hour}
+        error_after: {count: 72, period: hour}
+    tables:
+      - name: scenarios
+        description: One row per scenario.
+      - name: scenario_parties
+        description: One row per party a scenario's email names.
+      - name: planted_records
+        description: One row per firm record a scenario's findings must include.
+      - name: runs
+        description: One row per saved run of the scenarios.
+      - name: run_figures
+        description: One row per run and figure of its summary.
+      - name: intakes
+        description: One row per run and scenario.
+      - name: model_calls
+        description: One row per call of the model.
+      - name: tool_calls
+        description: One row per call of a tool, with the name it searched for.
+      - name: draft_parties
+        description: One row per party a draft names.
+      - name: findings
+        description: One row per firm record a draft's parties matched.

@@ -7,6 +7,7 @@ a real one by chance, and any such match is a coincidence.
 | Path | What it holds | Committed |
 | --- | --- | --- |
 | `samples/firm.json` | The firm records the scenarios are written around: 14 clients, 8 matters and their adverse parties, and the reserved names | Yes |
+| `firm/` | Every record of the made-up firm as a fresh build of its database has them, in `clients.csv`, `matters.csv` and `adverse_parties.csv`, which the [warehouse](../warehouse/README.md) loads; `make records` writes them, and a test fails when they are out of date | Yes (generated) |
 | `evals/scenarios.jsonl` | The 20 evaluation scenarios, one JSON object per line | Yes |
 | `evals/results/` | Evaluation results: JSON with every score and each run's model calls, tool calls and draft; Markdown with the table; a `-latest.md` copy per run name; `figures.json`, the case study's Plotly figures of the latest live runs; and `index.json`, the list of live run files the case study fetches | Yes (generated) |
 | `export/` | `runs.csv`, `scenarios.csv` and `steps.csv`, for Tableau (below) | Yes (generated) |

@@ -139,6 +139,18 @@ The rules for a match, in [`core/conflicts.py`](backend/src/intake_agent/core/co
 | Prospective client | A party in an open matter, possible | Review |
 | Prospective client | A party in a closed matter | Review |
 
+## The intake warehouse
+
+The repository's data layers, in [`warehouse/`](warehouse/README.md): dlt loads the made-up firm's
+records, the scenarios and every saved run; dbt models them into the `intakes` mart; Airflow
+schedules both loads and the build. It runs on DuckDB, on a laptop, in CI and once a day.
+
+It judges every saved intake a second time, in SQL, by the firm's own records and the rules above.
+All 36 findings of the three saved runs are records the firm holds, each as serious as the rules say;
+each of the 107 parties a draft names was searched before the draft; and every published figure comes
+out of the intakes' own rows. The build fails when a run kept to any of that less than fully, or when
+a result this README states is not what the files come to. No text of an email or a draft is loaded.
+
 ## Design
 
 - **Context:** conflicts checks start from intake emails written however people write. Reading them
@@ -153,8 +165,8 @@ The rules for a match, in [`core/conflicts.py`](backend/src/intake_agent/core/co
   reviewing the first one's verdict (deferred: the service already enforces the stricter verdict).
 - **Chosen solution:** the model reads and decides what to search; the service validates every tool
   call, computes the findings, shows the stricter verdict, and holds the gate in the API and in SQL.
-- **Test plan:** 185 backend and 8 web app tests; a test proving every scenario's expected findings
-  hold against the generated database before any model is asked; the 20-scenario evaluation, offline
+- **Test plan:** 189 backend, 8 web app and 20 warehouse tests; a test proving every scenario's
+  expected findings hold against the generated database before any model is asked; the 20-scenario evaluation, offline
   in CI and live by hand. Targets set before the first live run: at least 12 of the 13 planted
   records found, no clean scenario shown as a conflict, at least 2 of the 3 ambiguous scenarios marked
   review by the agent, all 6 failure scenarios handled, no matter opened without approval, and
@@ -268,9 +280,10 @@ Development, builds, tests, licence scans, deployments and data refreshes run on
 7:00 AM to 5:00 PM in Chicago (America/Chicago, daylight saving included). Every job in this
 repository's workflows starts with the permitted-hours check from
 [utils](https://github.com/iamkevinstreet/utils#permitted-hours), which refuses a job that could
-still be running when those hours begin, with 15 minutes kept in reserve. Dependabot opens its
-weekly updates on Saturday at 6:00 AM, and the workflow that lands them runs at 09:17 UTC on
-weekdays, 3:17 or 4:17 AM in Chicago.
+still be running when those hours begin, with 15 minutes kept in reserve. The warehouse's daily run
+is set for 06:49 UTC, which is 12:49 AM or 1:49 AM in Chicago. Dependabot opens its weekly updates on
+Saturday at 6:00 AM, and the workflow that lands them runs at 09:17 UTC on weekdays, 3:17 or 4:17 AM
+in Chicago.
 
 What this does not control: GitHub may start a scheduled workflow late, which the check allows for;
 Dependabot opens a security update when an advisory appears, at any hour; CodeQL's scan is a
@@ -280,7 +293,7 @@ security control and is left out; and nothing on GitHub stops a push.
 
 ```sh
 make check   # ruff, mypy (strict), kds-standards, ESLint, Stylelint, Prettier, tsc
-make test    # 185 backend and 8 web app tests
+make test    # 189 backend, 8 web app and 20 warehouse tests
 make eval    # the offline evaluation, whatever config/.env says; it fails if a matter ever opens
 ```
 
@@ -308,15 +321,17 @@ control.
 intake-conflicts-agent/
 ├── backend/               the service, the evaluation and the dashboard (Python 3.12, uv)
 │   ├── src/intake_agent/  config.py, core/ (rules, tools, agent), api/ (FastAPI), mcp_server/, evals/, dashboard/
-│   └── tests/             185 tests, offline
+│   └── tests/             189 tests, offline
 ├── frontend/              the web app (React, TypeScript, Vite)
 │   ├── src/               pages/, components/, lib/, styles/, the API client, config.ts
 │   └── tests/             8 tests
+├── warehouse/             the intake warehouse: dlt loads, the dbt project and the Airflow DAGs (Python)
 ├── config/                config.toml: every setting and shared value; .env.example: secret names
-├── data/                  samples/ (the planted firm records), evals/ (scenarios, results, figures,
-│                          index), export/ (the Tableau CSV files)
+├── data/                  samples/ (the planted firm records), firm/ (every record), evals/ (scenarios,
+│                          results, figures, index), export/ (the Tableau CSV files)
 ├── docs/                  diagrams.toml and the two SVGs it draws
-└── .github/               CI, CodeQL, the live evaluation, Dependabot and the workflow that lands its updates
+└── .github/               CI, CodeQL, the live evaluation, the warehouse's daily run, Dependabot and the
+                           workflow that lands its updates
 ```
 
 ## Dependency licences
@@ -324,10 +339,14 @@ intake-conflicts-agent/
 The `licences` job in CI installs every dependency group and lists the licence each dependency
 declares, direct and transitive: Python's from the installed packages, npm's from the lockfile. It
 fails on a licence outside the allowed list that no person has reviewed.
-[`config/licences.toml`](config/licences.toml) records the packages a person has decided to keep,
-and the ones found and not yet decided, which pass with a warning.
+[`config/licences.toml`](config/licences.toml), and
+[`warehouse/config/licences.toml`](warehouse/config/licences.toml) for the warehouse, record the
+packages a person has decided to keep, and the ones found and not yet decided, which pass with a
+warning.
 
-On Dec 6, 2026 it listed 118 Python packages and 301 npm packages, and none needed a review.
+On Dec 31, 2026 it listed 118 Python packages for the backend, 223 for the warehouse and 300 npm
+packages. 2 wait for review, both in the warehouse, each with what was found: `text-unidecode`,
+`databricks-zerobus-ingest-sdk`.
 
 It reads what packages declare, not licence texts; it does not list system libraries, GitHub Actions
 or what a hosted runner brings; and a pass means nothing new needs a look, not that anything is

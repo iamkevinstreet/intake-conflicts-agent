@@ -1,0 +1,10 @@
+# Written by Copier from the utils project template; `copier update` changes it.
+_commit: 92621e4
+_src_path: gh:iamkevinstreet/utils
+description: 'Every intake the agent ran, call by call, beside the firm records it
+    searched: dlt loads the records and the runs, dbt models them, and Airflow schedules
+    both.'
+folder: warehouse
+project_name: Intake conflicts warehouse
+repo: intake-conflicts-agent
+utils_commit: 09047eb2fbe69745b66d4c87968a8f67a2a60fa9

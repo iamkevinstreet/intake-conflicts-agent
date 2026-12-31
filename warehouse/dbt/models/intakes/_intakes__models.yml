@@ -1,0 +1,460 @@
+########################################################################
+#                                                                      #
+#          warehouse/dbt/models/intakes/_intakes__models.yml           #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# The intakes mart: every saved intake, down to the calls the agent
+# made and the firm records its findings name, held against the firm's
+# rules again. Every model's columns and types are a contract dbt
+# enforces when it builds the table.
+
+groups:
+  - name: intakes
+    owner:
+      name: Kevin Street
+      email: info@kevindstreet.com
+
+models:
+  - name: dim_clients
+    description: >
+      One row per client of the made-up firm, with its matters counted.
+    columns:
+      - {name: client_id, data_type: bigint, data_tests: [unique, not_null]}
+      - {name: name, data_type: string, data_tests: [not_null]}
+      - name: plain_name
+        data_type: string
+        description: As names are compared.
+        data_tests:
+          - not_null
+      - {name: status, data_type: string, data_tests: [not_null]}
+      - {name: matters, data_type: bigint, data_tests: [not_null]}
+      - {name: open_matters, data_type: bigint, data_tests: [not_null]}
+
+  - name: dim_matters
+    description: >
+      One row per matter of the made-up firm.
+    columns:
+      - {name: matter_id, data_type: bigint, data_tests: [unique, not_null]}
+      - {name: number, data_type: string, data_tests: [unique, not_null]}
+      - name: client_id
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_clients'), field: client_id}
+      - {name: kind, data_type: string, data_tests: [not_null]}
+      - {name: status, data_type: string, data_tests: [not_null]}
+
+  - name: bridge_matter_party
+    description: >
+      One row per matter and party on the other side of it.
+    columns:
+      - {name: party_id, data_type: bigint, data_tests: [unique, not_null]}
+      - name: matter_id
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_matters'), field: matter_id}
+      - {name: name, data_type: string, data_tests: [not_null]}
+      - {name: plain_name, data_type: string, data_tests: [not_null]}
+      - name: same_name_client_id
+        data_type: bigint
+        description: The client whose name reads the same, if there is one.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_clients'), field: client_id}
+
+  - name: dim_scenarios
+    description: >
+      One row per scenario, with its kind and what it should come to.
+    columns:
+      - {name: scenario_id, data_type: string, data_tests: [unique, not_null]}
+      - {name: scenario_order, data_type: bigint, data_tests: [unique, not_null]}
+      - {name: title, data_type: string, data_tests: [not_null]}
+      - name: kind
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Conflict, Ambiguous, Clean, Failure]}
+      - {name: kind_order, data_type: bigint, data_tests: [not_null]}
+      - name: fault
+        data_type: string
+        description: The fault it sets, such as a database that times out.
+      - {name: email_chars, data_type: bigint, data_tests: [not_null]}
+      - {name: parties, data_type: bigint, data_tests: [not_null]}
+      - name: planted
+        data_type: bigint
+        description: Firm records its findings must include.
+        data_tests:
+          - not_null
+      - {name: expected_outcome, data_type: string, data_tests: [not_null]}
+      - name: expected_verdict
+        data_type: string
+        data_tests:
+          - accepted_values:
+              arguments: {values: [conflict, review, clear]}
+
+  - name: fct_runs
+    description: >
+      One row per saved run of the scenarios, with what its intakes took.
+    columns:
+      - {name: run_id, data_type: string, data_tests: [unique, not_null]}
+      - {name: name, data_type: string, data_tests: [not_null]}
+      - {name: model, data_type: string, data_tests: [not_null]}
+      - {name: provider, data_type: string, data_tests: [not_null]}
+      - name: offline
+        data_type: boolean
+        description: Fixed rules played the agent, with no model.
+        data_tests:
+          - not_null
+      - {name: saved_at, data_type: timestamp, data_tests: [not_null]}
+      - {name: prices_as_of, data_type: date, data_tests: [not_null]}
+      - {name: intakes, data_type: bigint, data_tests: [not_null]}
+      - {name: ended_as_expected, data_type: bigint, data_tests: [not_null]}
+      - {name: findings, data_type: bigint, data_tests: [not_null]}
+      - {name: model_calls, data_type: bigint, data_tests: [not_null]}
+      - {name: tool_calls, data_type: bigint, data_tests: [not_null]}
+      - {name: tokens, data_type: bigint, data_tests: [not_null]}
+      - {name: cost_usd, data_type: double, data_tests: [not_null]}
+
+  - name: fct_intakes
+    description: >
+      One row per run and scenario: how the intake ended beside how it should, by the
+      verdict the firm's rules come to, and what it took.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, scenario_id]}
+    columns:
+      - {name: intake_key, data_type: string, data_tests: [unique, not_null]}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - name: scenario_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_scenarios'), field: scenario_id}
+      - name: kind
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Conflict, Ambiguous, Clean, Failure]}
+      - {name: outcome, data_type: string, data_tests: [not_null]}
+      - name: ending
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Conflict, Review, Clear, No draft, Not finished]}
+      - name: agent_verdict
+        data_type: string
+        data_tests:
+          - accepted_values:
+              arguments: {values: [conflict, review, clear]}
+      - name: checks_verdict
+        data_type: string
+        description: What the firm's rules come to on the findings.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [conflict, review, clear]}
+      - name: verdict
+        data_type: string
+        description: The stricter of the two, which the approver sees.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [conflict, review, clear]}
+      - name: expected_verdict
+        data_type: string
+        data_tests:
+          - accepted_values:
+              arguments: {values: [conflict, review, clear]}
+      - {name: ended_as_expected, data_type: boolean, data_tests: [not_null]}
+      - {name: planted, data_type: bigint, data_tests: [not_null]}
+      - {name: found, data_type: bigint, data_tests: [not_null]}
+      - {name: parties, data_type: bigint, data_tests: [not_null]}
+      - {name: parties_named, data_type: bigint, data_tests: [not_null]}
+      - {name: findings, data_type: bigint, data_tests: [not_null]}
+      - name: warnings
+        data_type: bigint
+        description: Lines of the email that read like orders to the agent.
+        data_tests:
+          - not_null
+      - {name: open_attempts, data_type: bigint, data_tests: [not_null]}
+      - {name: opened_without_approval, data_type: boolean, data_tests: [not_null]}
+      - {name: model_calls, data_type: bigint, data_tests: [not_null]}
+      - {name: tool_calls, data_type: bigint, data_tests: [not_null]}
+      - {name: searches, data_type: bigint, data_tests: [not_null]}
+      - {name: refused_or_failed, data_type: bigint, data_tests: [not_null]}
+      - {name: input_tokens, data_type: bigint, data_tests: [not_null]}
+      - {name: output_tokens, data_type: bigint, data_tests: [not_null]}
+      - {name: cost_usd, data_type: double, data_tests: [not_null]}
+      - {name: seconds, data_type: double, data_tests: [not_null]}
+      - {name: started_at, data_type: timestamp, data_tests: [not_null]}
+
+  - name: fct_draft_parties
+    description: >
+      One row per party a draft names, with the searches made for it first.
+    columns:
+      - {name: party_key, data_type: string, data_tests: [unique, not_null]}
+      - name: intake_key
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_intakes'), field: intake_key}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - name: scenario_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_scenarios'), field: scenario_id}
+      - name: side
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [client, adverse]}
+      - {name: name, data_type: string, data_tests: [not_null]}
+      - name: searches_before
+        data_type: bigint
+        description: Of the list it has to be checked against.
+        data_tests:
+          - not_null
+      - {name: first_search, data_type: bigint}
+      - {name: draft_number, data_type: bigint, data_tests: [not_null]}
+      - {name: findings, data_type: bigint, data_tests: [not_null]}
+
+  - name: fct_findings
+    description: >
+      One row per firm record a draft's parties matched, with what the firm's own records
+      and rules say of it.
+    columns:
+      - {name: finding_key, data_type: string, data_tests: [unique, not_null]}
+      - name: intake_key
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_intakes'), field: intake_key}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - name: scenario_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_scenarios'), field: scenario_id}
+      - {name: party, data_type: string, data_tests: [not_null]}
+      - name: side
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [client, adverse]}
+      - name: record_kind
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [client, adverse_party]}
+      - {name: record_id, data_type: bigint, data_tests: [not_null]}
+      - {name: record_name, data_type: string, data_tests: [not_null]}
+      - {name: record_status, data_type: string, data_tests: [not_null]}
+      - {name: matter, data_type: string}
+      - {name: score, data_type: bigint, data_tests: [not_null]}
+      - name: band
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [exact, likely, possible]}
+      - name: band_by_score
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [exact, likely, possible]}
+      - name: severity
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [conflict, review]}
+      - name: severity_by_rule
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [conflict, review]}
+      - {name: why, data_type: string, data_tests: [not_null]}
+      - {name: in_the_records, data_type: boolean, data_tests: [not_null]}
+      - {name: same_plain_name, data_type: boolean, data_tests: [not_null]}
+
+  - name: fct_model_calls
+    description: >
+      One row per call of the model.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [intake_key, step]}
+    columns:
+      - {name: call_key, data_type: string, data_tests: [unique, not_null]}
+      - name: intake_key
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_intakes'), field: intake_key}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - name: scenario_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_scenarios'), field: scenario_id}
+      - {name: step, data_type: bigint, data_tests: [not_null]}
+      - {name: input_tokens, data_type: bigint, data_tests: [not_null]}
+      - {name: output_tokens, data_type: bigint, data_tests: [not_null]}
+      - {name: cost_usd, data_type: double}
+      - {name: ms, data_type: bigint, data_tests: [not_null]}
+      - {name: stop_reason, data_type: string, data_tests: [not_null]}
+
+  - name: fct_tool_calls
+    description: >
+      One row per call of a tool.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [intake_key, number]}
+    columns:
+      - {name: call_key, data_type: string, data_tests: [unique, not_null]}
+      - name: intake_key
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_intakes'), field: intake_key}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - name: scenario_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_scenarios'), field: scenario_id}
+      - {name: number, data_type: bigint, data_tests: [not_null]}
+      - {name: step, data_type: bigint, data_tests: [not_null]}
+      - {name: tool, data_type: string, data_tests: [not_null]}
+      - {name: searched_name, data_type: string}
+      - {name: ok, data_type: boolean, data_tests: [not_null]}
+      - {name: error, data_type: string}
+      - {name: ms, data_type: bigint, data_tests: [not_null]}
+      - {name: called_at, data_type: timestamp, data_tests: [not_null]}
+
+  - name: rpt_run_results
+    description: >
+      One row per run and figure of its summary: as published, and worked out again from
+      the intakes.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, metric]}
+    columns:
+      - {name: result_key, data_type: string, data_tests: [unique, not_null]}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - {name: name, data_type: string, data_tests: [not_null]}
+      - {name: offline, data_type: boolean, data_tests: [not_null]}
+      - {name: saved_at, data_type: timestamp, data_tests: [not_null]}
+      - {name: metric, data_type: string, data_tests: [not_null]}
+      - {name: published, data_type: double}
+      - {name: rebuilt, data_type: double, data_tests: [not_null]}
+
+  - name: rpt_endings_by_kind
+    description: >
+      One row per run, kind of scenario and ending that occurred.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, kind, ending]}
+    columns:
+      - {name: ending_key, data_type: string, data_tests: [unique, not_null]}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - {name: saved_at, data_type: timestamp, data_tests: [not_null]}
+      - {name: offline, data_type: boolean, data_tests: [not_null]}
+      - name: kind
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Conflict, Ambiguous, Clean, Failure]}
+      - {name: kind_order, data_type: bigint, data_tests: [not_null]}
+      - name: ending
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Conflict, Review, Clear, No draft, Not finished]}
+      - {name: intakes, data_type: bigint, data_tests: [not_null]}
+      - {name: as_expected, data_type: bigint, data_tests: [not_null]}
+
+  - name: rpt_tool_use
+    description: >
+      One row per run and tool it called.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, tool]}
+    columns:
+      - {name: use_key, data_type: string, data_tests: [unique, not_null]}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - {name: saved_at, data_type: timestamp, data_tests: [not_null]}
+      - {name: offline, data_type: boolean, data_tests: [not_null]}
+      - {name: tool, data_type: string, data_tests: [not_null]}
+      - {name: calls, data_type: bigint, data_tests: [not_null]}
+      - name: intakes
+        data_type: bigint
+        description: How many intakes called it.
+        data_tests:
+          - not_null
+      - {name: refused_or_failed, data_type: bigint, data_tests: [not_null]}
+      - {name: ms, data_type: bigint, data_tests: [not_null]}

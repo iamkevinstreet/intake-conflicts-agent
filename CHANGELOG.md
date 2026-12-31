@@ -10,6 +10,24 @@ names belongs to that history and is not in this repository.
 
 ## Unreleased
 
+- **A warehouse of the intakes.** The new `warehouse/` folder holds the repository's data layers: dlt
+  loads the made-up firm's clients, matters and adverse parties, the 20 scenarios and every saved run
+  into DuckDB; dbt builds 20 views and 13 tables over them, with 5 unit tests and 261 data tests; and
+  three Airflow DAGs run both loads and the build. It judges every saved intake again, in SQL, by the
+  firm's own records and the conflict rules, which it holds as a table. All 36 findings of the three
+  saved runs are records the firm holds, each as serious as the rules say; all 51 verdicts shown are
+  the strictest; each of the 107 parties a draft names was searched before the draft; and all 45
+  published figures come out of the intakes' own rows. Its build fails when any of that stops being
+  so, or when a result the README states is not what the files come to. No text of an email, a draft
+  or a tool's other arguments is loaded. 20 tests, two CI jobs, its licences in the licences job, and
+  a `daily` workflow that runs each DAG end to end through Airflow at 06:49 UTC. It has not been built
+  on Databricks or Snowflake.
+- **The firm's records in files.** `make records` (`python -m intake_agent.evals.records`) writes the
+  300 clients, 180 matters and 200 adverse parties of a fresh build to `data/firm/` as CSV files, so
+  the warehouse can hold each finding against the record it names. Tests fail when the files are out
+  of date, when a saved finding names no record in them, and when the warehouse's rule table or its
+  two thresholds are not the app's. 4 new tests; 189 backend tests.
+- **CI can be started by hand** on any branch, so a branch is checked before it lands.
 - **CodeQL reads the workflows too.** It read the Python and the TypeScript, while ai-operations and
   the two data platforms already had their workflows scanned.
 - **A small Content-Length no longer hides a large body.** A body with no declared length was refused,

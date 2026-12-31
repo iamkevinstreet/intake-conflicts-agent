@@ -1,0 +1,31 @@
+########################################################################
+#                                                                      #
+#           warehouse/dbt/models/staging/_firm__sources.yml            #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# The raw tables `python -m pipelines load firm` fills from the made-up
+# firm's records; the rows' own contract is pipelines/rows.py. Freshness
+# says when the load last ran.
+
+sources:
+  - name: firm
+    description: >
+      The made-up firm's records as its database has them. Every name is
+      made up; no record is drawn from a real firm, person or company.
+    schema: raw_firm
+    config:
+      loaded_at_field: loaded_at
+      freshness:
+        warn_after: {count: 36, period: hour}
+        error_after: {count: 72, period: hour}
+    tables:
+      - name: clients
+        description: One row per client, current or former.
+      - name: matters
+        description: One row per matter, open or closed.
+      - name: adverse_parties
+        description: One row per party the firm is, or was, against.

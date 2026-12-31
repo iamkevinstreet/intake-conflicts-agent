@@ -1,0 +1,163 @@
+########################################################################
+#                                                                      #
+#              warehouse/dbt/models/staging/_staging.yml               #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# The staging views' grains and values, tested as early as they can
+# be: a copy in a raw table fails here, before the mart counts it twice.
+
+models:
+  - name: stg_firm__clients
+    description: One row per client, its name in the plain form names are compared in.
+    columns:
+      - {name: client_id, data_tests: [unique, not_null]}
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments: {values: [current, former]}
+
+  - name: stg_firm__matters
+    description: One row per matter.
+    columns:
+      - {name: matter_id, data_tests: [unique, not_null]}
+      - {name: number, data_tests: [unique, not_null]}
+      - name: client_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_firm__clients'), field: client_id}
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments: {values: [open, closed]}
+
+  - name: stg_firm__adverse_parties
+    description: One row per party on the other side of a matter.
+    columns:
+      - {name: party_id, data_tests: [unique, not_null]}
+      - name: matter_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_firm__matters'), field: matter_id}
+
+  - name: stg_evaluations__scenarios
+    description: One row per scenario.
+    columns:
+      - {name: scenario_id, data_tests: [unique, not_null]}
+      - {name: email_sha256, data_tests: [unique, not_null]}
+      - name: expected_outcome
+        data_tests:
+          - accepted_values:
+              arguments: {values: [submitted, no_draft, incomplete]}
+      - name: expected_verdict
+        data_tests:
+          - accepted_values:
+              arguments: {values: [conflict, review, clear]}
+
+  - name: stg_evaluations__scenario_parties
+    description: One row per party a scenario's email names.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [scenario_id, side, position]}
+    columns:
+      - name: scenario_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__scenarios'), field: scenario_id}
+
+  - name: stg_evaluations__planted_records
+    description: One row per record a scenario plants.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [scenario_id, position]}
+    columns:
+      - name: scenario_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__scenarios'), field: scenario_id}
+
+  - name: stg_evaluations__runs
+    description: One row per saved run.
+    columns:
+      - {name: run_id, data_tests: [unique, not_null]}
+
+  - name: stg_evaluations__run_figures
+    description: One row per run and published figure.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, metric]}
+
+  - name: stg_evaluations__intakes
+    description: One row per run and scenario.
+    columns:
+      - {name: intake_key, data_tests: [unique, not_null]}
+      - {name: agent_run_id, data_tests: [unique, not_null]}
+      - name: run_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__runs'), field: run_id}
+      - name: scenario_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__scenarios'), field: scenario_id}
+      - name: outcome
+        data_tests:
+          - accepted_values:
+              arguments: {values: [submitted, no_draft, incomplete, failed]}
+
+  - name: stg_evaluations__model_calls
+    description: One row per call of the model.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [intake_key, step]}
+    columns:
+      - name: intake_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__intakes'), field: intake_key}
+
+  - name: stg_evaluations__tool_calls
+    description: One row per call of a tool.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [intake_key, number]}
+    columns:
+      - name: intake_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__intakes'), field: intake_key}
+      - name: tool
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - search_clients
+                  - search_adverse_parties
+                  - draft_matter
+                  - request_approval
+                  - open_matter
+
+  - name: stg_evaluations__draft_parties
+    description: One row per party a draft names.
+    columns:
+      - {name: party_key, data_tests: [unique, not_null]}
+      - name: intake_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__intakes'), field: intake_key}
+
+  - name: stg_evaluations__findings
+    description: One row per record a draft's parties matched.
+    columns:
+      - {name: finding_key, data_tests: [unique, not_null]}
+      - name: intake_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__intakes'), field: intake_key}
+      - name: score
+        data_tests:
+          - between:
+              arguments: {min_value: 80, max_value: 100}

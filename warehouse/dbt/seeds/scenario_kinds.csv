@@ -1,0 +1,5 @@
+category,kind,kind_order
+conflict,Conflict,1
+ambiguous,Ambiguous,2
+clean,Clean,3
+failure,Failure,4

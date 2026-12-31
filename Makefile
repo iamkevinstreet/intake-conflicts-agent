@@ -5,7 +5,7 @@
 ########################################################################
 # Author:            Kevin Street
 # Created on:        2026-10-14
-# Last modified on:  2026-12-24
+# Last modified on:  2026-12-31
 #
 # Gives one command for each routine task: install, run, seed, check,
 # test, eval, dashboard, publish, audit, build.
@@ -15,6 +15,7 @@
 
 UV := uv run --project backend --no-sync
 NPM := npm --prefix frontend
+WAREHOUSE := $(MAKE) --no-print-directory -C warehouse
 # Our own packages install from git, not PyPI, so the PyPI audit leaves them out.
 KDS := kds-args kds-settings kds-logs kds-llm kds-evals kds-synthetic kds-standards kds-diagrams
 AUDIT_FILE := data/generated/requirements-audit.txt
@@ -24,12 +25,14 @@ AUDIT_FILE := data/generated/requirements-audit.txt
 # ImageChops. Drop this once a mended Pillow is out.
 AUDIT_IGNORES := CVE-2026-137940
 
-.PHONY: install run api web check check-backend check-frontend test test-backend test-frontend \
-	eval dashboard publish audit audit-backend audit-frontend diagrams build seed
+.PHONY: install run api web check check-backend check-frontend check-warehouse test \
+	test-backend test-frontend test-warehouse eval dashboard publish records audit audit-backend \
+	audit-frontend audit-warehouse diagrams build seed warehouse
 
-install:  ## The backend from uv.lock (with the dashboard) and the frontend from package-lock.json
+install:  ## The backend (with the dashboard), the frontend and the warehouse, each from its lockfile
 	uv sync --project backend --locked --all-extras
 	$(NPM) ci
+	$(WAREHOUSE) install
 
 run:  ## The API on :8000 and the web app on :5173 together; Ctrl-C stops both
 	$(MAKE) -j2 api web
@@ -46,7 +49,7 @@ seed:  ## Rebuild the made-up firm database from data/samples/firm.json and the 
 	from intake_agent.core.store import Store; from intake_agent.core.seed import seed; \
 	c = s(); print(seed(Store(c.data_database, timeout_s=c.store_timeout_s), c))"
 
-check: check-backend check-frontend  ## Every linter, formatter, type check and the code standard
+check: check-backend check-frontend check-warehouse  ## Every linter, formatter, type check and the code standard
 
 check-backend:
 	$(UV) ruff check backend
@@ -59,7 +62,7 @@ check-frontend:
 	$(NPM) run format:check
 	$(NPM) run typecheck
 
-test: test-backend test-frontend  ## Every test, offline and deterministic
+test: test-backend test-frontend test-warehouse  ## Every test, offline and deterministic
 
 test-backend:
 	cd backend && uv run --no-sync pytest -W error
@@ -78,7 +81,10 @@ publish:  ## After a live run: the figures, the Tableau CSV files and the index 
 	$(UV) python -m intake_agent.evals.export
 	$(UV) python -m intake_agent.evals.index
 
-audit: audit-backend audit-frontend  ## Known vulnerabilities in every locked dependency
+records:  ## The made-up firm's records as CSV files, into data/firm, for the warehouse to load
+	$(UV) python -m intake_agent.evals.records
+
+audit: audit-backend audit-frontend audit-warehouse  ## Known vulnerabilities in every locked dependency
 
 audit-backend:
 	mkdir -p data/generated
@@ -95,3 +101,15 @@ diagrams:  ## Redraw docs/architecture.svg and docs/flow.svg from docs/diagrams.
 
 build:  ## The production web app, in frontend/dist
 	$(NPM) run build
+
+check-warehouse:
+	$(WAREHOUSE) check
+
+test-warehouse:
+	$(WAREHOUSE) test
+
+audit-warehouse:
+	$(WAREHOUSE) audit
+
+warehouse:  ## Load the firm's records and every run, then build and test every model
+	$(WAREHOUSE) load build
