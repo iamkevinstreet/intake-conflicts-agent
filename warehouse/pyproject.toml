@@ -28,7 +28,7 @@ dependencies = [
   "kds-pipelines>=0.8.0,<0.9",
   # dlt supports DuckDB below 2.0, so the lock holds DuckDB 1.5.
   "dlt[duckdb]==1.32.0",
-  "dbt-core==1.12.6",
+  "dbt-core==1.12.8",
   "dbt-duckdb==1.12.0",
 ]
 
