@@ -546,7 +546,7 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.168.4"
+version = "0.169.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -557,9 +557,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/22/6c/d99381b3fdd5762e1bde4242d4a1e104be4c5914f0f1d2acd841febc50ab/fastapi-0.168.4.tar.gz", hash = "sha256:20f79c987662b83fffef28c71b4893335f5019638e05ab99d9da7c836bed107a", size = 569264, upload-time = "2026-12-21T14:34:56.817Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/de/0b/2233c6688697f55de2e1f2db264b63b2e04b0f7674e58a0712681f1f307f/fastapi-0.169.1.tar.gz", hash = "sha256:2c3bdf812f96a5c4da374312e888acf53616422f1bd37245ad012d8fd8fb1538", size = 579435, upload-time = "2026-12-27T20:44:35.324Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/39/36/29dcafbb49f78f9aa9b421c2f3594de4490cff8e69edeb464cdf4ce4b2ae/fastapi-0.168.4-py3-none-any.whl", hash = "sha256:93a769d406576581ac037d6f4b6a16f065b6a010f4749175a11a20506cafaf66", size = 165487, upload-time = "2026-12-21T14:34:55.367Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/44/56f322228e3be06180d3576bb4fed44d6c0568aab628181b5cf58c209a5e/fastapi-0.169.1-py3-none-any.whl", hash = "sha256:36fc8b54417050d6f22dda732c604764e0a433130430019cca8b9ade5ebca995", size = 169905, upload-time = "2026-12-27T20:44:33.678Z" },
 ]
 
 [[package]]
@@ -1898,15 +1898,15 @@ wheels = [
 
 [[package]]
 name = "plotly"
-version = "7.2.0"
+version = "7.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "narwhals" },
     { name = "packaging" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/40/23/ed969530891a2fd44991f9d4c733ff349d87903b11d75366f1dee607f3ef/plotly-7.2.0.tar.gz", hash = "sha256:0c8299da0556ba9bf18d157f23982d189b627492a6c3cafba9d010b1b6ccb746", size = 6699266, upload-time = "2026-11-24T21:33:02.618Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/72/66/540ab3c6129c5a345a6259b31057488f215cecfccae35c4ce8f94c6436ba/plotly-7.3.0.tar.gz", hash = "sha256:5e7383be226e870a05d0fded519221073d4c28576fe798cf9b8dd209150924d6", size = 6660170, upload-time = "2026-12-23T20:30:41.767Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f8/43/86c04582164c54476d4dae5c053af82ba70b975f5babbf183ae6e51159b9/plotly-7.2.0-py3-none-any.whl", hash = "sha256:51ed86a5e71b0abfe4df9679a1da0564f9e7e93d5dc7cb35d433256b2cfce854", size = 9702562, upload-time = "2026-11-24T21:33:00.154Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/b3/1bb7b65d04080486c19069a2011dbb0efac4e6e427bb3b8d3f26e2d36626/plotly-7.3.0-py3-none-any.whl", hash = "sha256:b8f1723ead232c788fd26f1d49d2635d99f0040fc3b4a2544c4d90c490af6e95", size = 9670549, upload-time = "2026-12-23T20:30:38.649Z" },
 ]
 
 [[package]]
